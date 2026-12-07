@@ -1,0 +1,50 @@
+墨页 Inkstone 0.1.0
+
+这是一个独立实现的本地 Markdown 编辑器，目标是提供类似 Typora 的即时排版写作体验。
+没有复用 Typora 的专有代码或资源。
+
+启动
+离线单文件版：双击项目根目录的「墨页.html」，用 Edge 或 Chrome 打开即可使用，无需安装、无需服务器。
+单文件版使用浏览器的文件选择与下载保存；PDF 导出使用浏览器打印窗口的“另存为 PDF”。
+单文件版草稿保存在打开它的浏览器中，换浏览器或移动 HTML 文件后草稿可能不会共享。
+打包后，双击 release/Inkstone-win32-x64/Inkstone.exe。请保留整个目录。
+开发环境：npm install，然后 npm run build，再 npm start。
+Electron 45 的 npm 包需要另外运行 node node_modules/electron/install.js 下载桌面运行时。
+生成免安装目录：npm run package。
+
+功能
+即时排版：标题、加粗、斜体、链接、列表、任务、引用、表格、代码块与语法高亮。
+源码模式：Ctrl+/，保留未在可视化模式编辑时的原始 Markdown 文本。
+文档：Ctrl+N 新建，Ctrl+O 打开，Ctrl+S 保存，Ctrl+Shift+S 另存为。
+导航：左侧大纲跳转；文档标签切换本机草稿。
+查找：Ctrl+F，支持上一处、下一处、单次替换和全部替换。
+专注：F8；深浅主题通过左下角切换。
+导出：右上角可导出 Markdown、HTML、PDF。
+
+数据与限制
+草稿保存在本机 Chromium 的应用数据目录，并在下次启动时恢复。
+草稿恢复不等于保存到磁盘文件。重要文档请用 Ctrl+S 保存。
+草稿空间受浏览器存储配额限制，空间不足时会提示保存文件。
+保存会检查外部文件修改并在冲突时询问；写入使用同目录临时文件后替换。
+重启后第一次保存恢复的文件，可能需要重新选择保存位置。
+可视化编辑会规范化 Markdown 的空白与语法，不承诺字节级还原。
+当前不支持数学公式、Mermaid 图、脚注、任意原始 HTML 的完整可视化往返。
+含这些语法的文档请先备份，并在源码模式中编辑保存。
+图片插入支持网络 URL；离线时远程图片可能无法显示。
+查找最多突出显示 4000 处匹配。
+单个文件打开限制为 8 MB；超大文档性能尚未验证。
+本版本没有自动更新、云同步、拼写检查或插件市场。
+
+代码结构
+src/main.js：工作区、文档状态、编辑器、源码切换、查找替换、导出。
+src/search.js：ProseMirror 搜索匹配与高亮。
+src/style.css：桌面写作界面、深色主题、打印样式。
+electron/main.cjs：本地文件对话框、保存、导出 PDF/HTML、原生菜单。
+electron/preload.cjs：隔离的桌面桥接。
+electron/files.cjs：文件摘要、冲突检查和临时文件替换。
+scripts/package.cjs：生成 Windows 免安装目录。
+
+依赖
+编辑器使用开源 Tiptap / ProseMirror，Markdown 使用 @tiptap/markdown。
+代码高亮使用 lowlight / highlight.js，图标使用 Lucide，桌面外壳使用 Electron。
+构建依赖 Vite。精确依赖版本见 package-lock.json。

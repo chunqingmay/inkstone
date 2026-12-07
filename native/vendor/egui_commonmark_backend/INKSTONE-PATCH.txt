@@ -1,0 +1,20 @@
+Source: egui_commonmark_backend 0.26.0, same upstream project as egui_commonmark.
+Original MIT and Apache licenses are preserved.
+
+Local change: src/misc.rs, update_search_matches parser event loop.
+Ignore the exact reserved inline comment <!--inkstone:format--> in visible-text search.
+Keep original source offsets. This allows Ctrl+F to match across formatting boundaries
+without making the comment itself searchable. Other HTML behavior is unchanged.
+
+Local change: src/elements.rs, code_block.
+Render syntax-highlighted code with the same LabelSelectionState used by prose,
+instead of an isolated read-only TextEdit. This includes code in cross-block
+selection and Ctrl+C. Preserve highlighting, search geometry, background and the
+copy button; the button copies the whole block while Ctrl+C copies the selection.
+
+Local change: src/misc.rs, Image::new.
+Recognize Windows drive-absolute and UNC image paths before prepending the
+document's relative-image base. Normalize local backslashes without changing
+explicit URI handling. This prevents C:/image.png from becoming a child of the
+current document directory. Literal percent signs remain unchanged because the
+file loader first tries raw file names before its percent-decoding fallback.

@@ -1,0 +1,43 @@
+墨页 Markdown 阅读器 0.2.0（Rust 原生 Windows 版）
+
+启动与默认打开方式
+1. 将 InkstoneReader 文件夹放在固定位置，双击 InkstoneReader.exe。
+2. 点击“打开文件”，或把 Markdown 文件拖进窗口。
+3. 设置默认程序：在 .md 文件上右键 → 打开方式 → 选择其他应用 →
+   在电脑上选择应用 → 选择 InkstoneReader.exe → 始终。
+4. 可选：导入“添加到打开方式.reg”，让程序出现在 OpenWith 候选中。
+   该文件只注册当前用户的候选程序，仍需自己选择默认应用。
+   注册文件含打包时的绝对路径，移动程序后请直接使用第 3 步。
+
+程序为独立 Rust exe，不需要 Node.js、Electron、浏览器或 Rust 环境。
+使用 Windows 系统自带中文字体；配置保存在程序旁 reader-settings.json。
+应放在当前用户可写目录，避免配置保存失败。
+
+阅读功能
+- 文档只读显示，不改写原始文件；任务框不会保存修改。
+- 大纲点击跳转、最近文件、深浅主题、字号调整、源码只读查看。
+- 表格、任务列表、代码高亮、本地相对路径图片。
+- Ctrl+O 打开、Ctrl+F 搜索、Esc 收起搜索、F5 重新读取、F8 专注。
+- 可执行文件接受一个文件路径参数，支持含空格和中文的路径。
+
+当前限制
+- 文档使用 UTF-8 编码；其他编码会报告错误。
+- 暂不提供数学公式、Mermaid、HTML 网页渲染、PDF 导出和编辑功能。
+- 网络图片尚未启用；本地 PNG/JPEG/GIF/WebP 可读取。
+- 未提供安装器与代码签名。
+
+源码结构
+src/main.rs：启动、命令行参数。
+src/app/：阅读界面、交互、搜索与大纲。
+src/document/：Markdown 文档读取和标题解析。
+src/platform/：Windows 中文字体与系统设置入口。
+src/settings/：主题、字号和最近文件。
+每个函数均附中文说明。
+
+源码构建
+cargo test --locked
+cargo build --release --locked -j 2
+powershell -File package.ps1 -SkipBuild
+
+旧版 inkstone/墨页.html 是此前的 JavaScript 编辑器原型；
+本次按 AGENT.md 交付的是 native 下的 Rust 阅读器。

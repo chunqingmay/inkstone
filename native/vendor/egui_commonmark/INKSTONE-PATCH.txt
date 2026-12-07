@@ -1,0 +1,12 @@
+Source: egui_commonmark 0.26.0, https://github.com/lampsitter/egui_commonmark
+Original LICENSE-MIT and LICENSE-APACHE are preserved alongside the upstream source.
+
+Local change: src/parsers/pulldown.rs, InlineHtml event handler.
+The exact reserved comment <!--inkstone:format--> is not painted as text.
+Other HTML handling is unchanged. The comment remains in the Markdown parser stream,
+so formatting flanking rules and source spans retain their original meaning.
+
+Reason: upstream 0.26.0 paints inline HTML literally. A reserved zero-display
+formatting boundary must not appear as document content in reading mode.
+
+This is a narrowly scoped source patch, pinned through [patch.crates-io].

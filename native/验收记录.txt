@@ -1,0 +1,58 @@
+墨页 0.6.3 — 系统浏览器委托与 Edge 权限冲突
+日期：2026-11-17
+依据：当前 inkstone/AGENT.md、用户“链接仍打不开”反馈及随后提供的 Edge 提示截图。
+
+结论边界
+软件的控制器、系统委托、失败反馈及权限保护已完成并通过针对性复验。
+主程序70项回归通过。真实系统曾接受URL，且Edge进程参数包含固定测试URL。
+没有确认Edge已经展示目标网页，不能将以上结果表述为浏览器全链路全部通过。
+用户的Edge现有实例权限状态需要先恢复为普通权限；软件不会代替用户重启浏览器。
+
+已确认的问题
+用户截图文字为：“Microsoft Edge 未响应，因为现有实例正在以提升的权限运行。是否要用普通权限重启现有实例？”
+这确认了截图时存在Edge实例权限冲突，不是Markdown选区或链接文字失效。
+旧依赖webbrowser 1.2.7会查询关联命令后直接启动浏览器进程；后台只确认spawn成功，失败只写日志。
+本次不把受限环境返回OpenWith.exe或HKCR残留360命令误认成用户当前默认浏览器。
+宿主有效HTTP/HTTPS关联经只读核对为MSEdgeHTM和微软Edge。
+
+改动
+1. Reader的完整UI流水线统一消费OpenUrl，交给platform::open_external_url；旧框架不再重复执行这些命令。
+2. Windows专用STA线程调用ShellExecuteExW(open)提交完整URL，不解析注册命令、不固定浏览器路径、不使用runas。
+3. 实际错误写入状态栏；同帧重复地址去重，重绘和空闲帧不自动重试；剪贴板输出保留。
+4. 仅默认网页处理器确认是Edge且同会话msedge进程有TokenElevation证据时，在系统派发前提示保存工作并以普通权限重启。
+5. 非Edge、未提升和读取失败的未知状态不被臆测为管理员实例；不终止进程、不更改注册表或浏览器配置。
+6. 支持HTTP/HTTPS及mailto；不支持或含控制字符的地址在调用系统前拒绝并显示原因。
+7. 保留0.6.2的正文按钮、紧凑对齐功能区和阅读/编辑交互。
+
+协作与实际检查
+url_dispatch_diagnosis：只读核对依赖、沙盒/宿主关联差异；报告url-dispatch-diagnosis-0.6.3.txt。
+native_url_opener：系统委托、COM和句柄生命周期、只读Edge权限预检测开发。
+paragraph_acceptance：独立设计完整生产UI控制器与状态策略验收，修复后复测；报告url-dispatch-acceptance-0.6.3.txt。
+主Agent：生产UI接入、错误与去重、公共依赖配置、宿主只读实测、完整回归和最终发行包核对。
+
+cargo run --offline --locked --manifest-path inkstone/native/Cargo.toml --example qa_url_dispatch
+独立QA退出码0：生产阅读/编辑/表格点击进入统一派发器；旧OpenUrl移除；错误实际显示；重复/空闲帧不重开；CopyText保留；源码不变。
+新增Edge错误提示和状态策略通过：确认Edge+提升时拦截，其他浏览器/普通Edge/未知状态不误拦，提示在状态栏出现且不重试。
+
+cargo test --offline --locked --manifest-path inkstone/native/Cargo.toml --bin inkstone-reader -j 2
+70 passed，0 failed。包含原有功能与4项系统链接/权限决策纯测试；测试不启动外部浏览器。
+有仅供诊断入口使用的函数/导出未使用提示，不影响构建结果。
+
+宿主实测证据
+native-url-host-0.6.3.json：Shell退出码0，但未观察到ExampleDomain窗口；有携带固定公开测试URL的Edge进程。
+edge-elevation-host-0.6.3.json：后续只读时点默认HTTP/HTTPS均Edge，进程扫描可用、没有查询到已提升Edge、没有未读进程。
+native-url-host-retest-0.6.3.json：该时点再次Shell接受，仍只有URL进程参数证据，没有ExampleDomain窗口标题证据。
+不能据此断言用户已点击重启，也不能将截图历史状态直接当成后续查询状态。
+系统派发、浏览器接受新实例和目标网页展示是三个独立层级，本记录不混同。
+
+未完成及限制
+- Edge实际展示目标网页未验收通过。请用户先保存浏览器工作，再在其提示框中手动选择“是”，以普通权限重启后重试。
+- 本次没有自动点击该权限提示，没有关闭/重启浏览器，没有修改默认程序或系统安全设置。
+- 窗口激活及截图补验被自动审批拒绝，原因是捕获工具返回了无关私人窗口；未绕过该拒绝，改用不截屏的系统返回和测试URL进程证据。
+- 只读进程查询可能因系统访问限制而无法判断，未知状态不会被误报为已提升；进程检查与实际派发之间也可能发生状态变化。
+- 没有覆盖所有其他浏览器和URI协议；未在其他Windows机器或无VC++运行库环境验收。
+- 仍需Windows x64、系统图形驱动和VC++运行库。
+
+交付说明
+版本0.6.3。完整Release构建、exe/ZIP一致性与CRC、图标和版本资源的最终结果及SHA256见verification/build-0.6.3.json。
+关闭旧版后运行InkstoneReader-0.6.3/InkstoneReader.exe；已选为默认程序的旧路径不会被本次自动修改。
